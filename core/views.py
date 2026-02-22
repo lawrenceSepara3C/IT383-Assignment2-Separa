@@ -1,6 +1,10 @@
 from django.shortcuts import render
 from django.db.models import Sum, Avg, Count, F, Q
 from core.models import *
+from django.views.generic.edit import CreateView
+from django.urls import reverse_lazy
+from django.views.generic import ListView
+
 # Create your views here.
 
 
@@ -27,3 +31,27 @@ def dashboard_view(request):
     }
 
     return render(request, 'core/dashboard.html', context)
+
+
+class MaintenanceCreateView(CreateView):
+    model = MaintenanceLog
+    fields = ['description', 'cost']
+    template_name = 'core/maintenance_form.html'
+
+    def form_valid(self, form):
+        form.instance.asset = Asset.objects.get(pk=self.kwargs['pk'])
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse_lazy('asset-list')
+
+
+class AssetListView(ListView):
+    model = Asset
+    template_name = 'core/asset_list.html'
+    context_object_name = 'assets'
+
+    def get_queryset(self):
+        return Asset.objects.annotate(
+            repair_total=Sum('maintenance_logs__cost')
+        )

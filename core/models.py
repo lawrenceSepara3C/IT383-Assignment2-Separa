@@ -97,3 +97,14 @@ class StockMovement(TimeStampModel):
         self.product.stock_qty += self.quantity
         self.product.save()
         super().save(*args, **kwargs)
+
+
+class MaintenanceLog(TimeStampModel):
+    asset = models.ForeignKey(
+        Asset, on_delete=models.CASCADE, related_name='maintenance_logs')
+    description = models.TextField()
+    cost = models.DecimalField(max_digits=10, decimal_places=2)
+    date_repaired = models.DateField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.asset.name} - ₱{self.cost}"

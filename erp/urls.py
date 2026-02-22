@@ -16,9 +16,12 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from core.views import dashboard_view
+from core.views import *
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('dashboard/', dashboard_view, name='dashboard'),
+    path('asset/<uuid:pk>/maintain/',
+         MaintenanceCreateView.as_view(), name='maintenance-create'),
+    path('assets/', AssetListView.as_view(), name='asset-list'),
 ]
